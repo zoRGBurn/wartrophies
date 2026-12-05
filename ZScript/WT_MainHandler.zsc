@@ -179,6 +179,14 @@ class WT_MainHandler : StaticEventHandler
 			return;
 		}
 
+		if (e.Name ~== "WT_ToggleHUD")
+		{
+			int enumLiteHUD = LiteHudType.GetInt();
+			enumLiteHUD = (enumLiteHUD + 1) % (Stats_All + 1);
+			LiteHudType.SetInt( enumLiteHUD );
+			return;
+		}
+
 		if (e.Name ~== "WT_ToggleUI")
 		{
 			DrawUi = !DrawUi;
@@ -193,6 +201,14 @@ class WT_MainHandler : StaticEventHandler
 			{
 				SelectLiteWeapon();
 			}
+			return;
+		}
+
+		if (e.Name ~== "WT_ToggleTheme")
+		{
+			int enumTheme = ScorecardTheme.GetInt();
+			enumTheme = (enumTheme + 1) % 4;
+			ScorecardTheme.SetInt( enumTheme );
 			return;
 		}
 

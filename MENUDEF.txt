@@ -3,7 +3,7 @@ OptionMenu "WarTrophiesMenu"
 	Title "War Trophies Options"
 	
 	SubMenu "Scorecard Options", "WT_ScorecardMenu"
-	Submenu "Lite HUD Options", "WT_LiteHudMenu"
+	SubMenu "Lite HUD Options", "WT_LiteHudMenu"
 	SubMenu "Filter Options", "WT_FiltersMenu"
 	StaticText ""
 	StaticText "----- Miscellaneous -----", "Teal"
@@ -78,6 +78,7 @@ OptionMenu "WT_LiteHudMenu"
 	Submenu "Color Options", "WT_LiteHudColorsMenu"
 	StaticText ""
 	Option "Lite HUD", "wt_showlite", "LiteHudType"
+	Option "Corner", "wt_lite_corner", "CornerType"
 	Option "Orientation", "wt_lite_orientation", "LiteHudOrientation"
 	Slider "Scale", "wt_lite_scale", 0.1, 3.0, 0.1, 1
 	Slider "Offset X", "wt_lite_offset_x", 0, 4.0, 0.01, 2
@@ -182,6 +183,14 @@ OptionValue "KillSoundType"
 	10, "$KILLSOUND_CUSTOM_5"
 }
 
+OptionValue "CornerType"
+{
+	0, "TopLeft"
+	1, "TopRight"
+	2, "BottomLeft"
+	3, "BottomRight"
+}
+
 OptionValue "LiteHudType"
 {
 	0, "Disabled"
@@ -206,14 +215,6 @@ OptionValue "LiteHudFolders"
 	6, "DoomRL Arsenal (Assembly Type)"
 	7, "DoomRL Arsenal (Rarity)"
 	8, "Ashes: Afterglow (Weapon Type)"
-}
-
-OptionValue "LiteHudType"
-{
-	0, "Disabled"
-	1, "Player Stats"
-	2, "Weapon Stats"
-	3, "Show All"
 }
 
 OptionValue "UiFont"

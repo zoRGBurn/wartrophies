@@ -119,6 +119,9 @@ extend class WT_MainHandler
 		MainHudFont = HUDFont.Create(MainFont);
 
 		int LiteHud = LiteHudType.GetInt();
+		int enumCorner = enumCorner_CVar.getInt();
+		int pnY = ((enumCorner == Type_TopLeft) || (enumCorner == Type_TopRight))? 1 : -1;
+		int pnX = ((enumCorner == Type_TopLeft) || (enumCorner == Type_BottomLeft))? 1 : -1;
 
 		int OriginalWidth = StatusBar.HorizontalResolution;
 		int OriginalHeight = StatusBar.VerticalResolution;
@@ -139,7 +142,7 @@ extend class WT_MainHandler
 				StatusBar.SetSize(StatusBar.RelTop, int(640 / Scale), int(480 / Scale));
 			}
 
-			vector2 liteOff = (StatusBar.HorizontalResolution * LiteHudOffsetX.GetFloat(), StatusBar.VerticalResolution * LiteHudOffsetY.GetFloat());
+			vector2 liteOff = (StatusBar.HorizontalResolution * LiteHudOffsetX.GetFloat() * pnX, StatusBar.VerticalResolution * LiteHudOffsetY.GetFloat() * pnY);
 
 			vector2 PlayerStatsSize = (0, 0);
 			if (LiteHud != Stats_Weapon && VisiblityFlags & VF_Player_All != 0)
@@ -214,17 +217,32 @@ extend class WT_MainHandler
 	private ui vector2 DrawLiteHudPlayerStats(BaseStatusBar sbar, vector2 pos, int visFlags, double alpha)
 	{
 		int MiscFlags = LiteHudMiscFlags.GetInt();
+		int enumCorner = enumCorner_CVar.getInt();
 
 		vector2 TotalSize = (0, 0);
 
-		int DI_TL = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_CENTER;
+		int DI_TL_LEFT = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_CENTER;
+		int DI_TL_RIGHT = BaseStatusBar.DI_SCREEN_RIGHT_TOP | BaseStatusBar.DI_ITEM_CENTER;
 		int DI_TL_TEXT_LEFT = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_TEXT_ALIGN_LEFT;
+		int DI_TL_TEXT_RIGHT = BaseStatusBar.DI_SCREEN_RIGHT_TOP | BaseStatusBar.DI_TEXT_ALIGN_RIGHT;
+		
+		int DI_TL = DI_TL_LEFT;
+		int DI_TL_TEXT = DI_TL_TEXT_LEFT;
+		switch (enumCorner)
+		{
+///			case Type_TopLeft:
+///				break;
+			case Type_TopRight:
+				DI_TL = DI_TL_RIGHT;
+				DI_TL_TEXT = DI_TL_TEXT_RIGHT;
+				break;
+		}
 
-		// Total kills.
+		// Player name.
 		if (visFlags & VF_PlayerName)
 		{
 			string PlayerName = MiscFlags & MF_USEDISPLAYNAME ? PlayerPawn.GetPrintableDisplayName(sbar.CPlayer.cls) : sbar.CPlayer.GetUserName();
-			sbar.DrawString(MainHudFont, PlayerName, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.CR_WHITE, alpha);
+			sbar.DrawString(MainHudFont, PlayerName, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.CR_WHITE, alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(PlayerName));
 			TotalSize.Y += 14;
@@ -234,7 +252,7 @@ extend class WT_MainHandler
 		if (visFlags & VF_TotalKills)
 		{
 			string TotalKillsString = "\c["..GetLiteColor(LElement_Labels).."]Total: \c["..GetLiteColor(LElement_TotalKills).."]"..sbar.FormatNumber(TotalKillsEver, 1, 8).."\c-";
-			sbar.DrawString(MainHudFont, TotalKillsString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.CR_UNTRANSLATED, alpha);
+			sbar.DrawString(MainHudFont, TotalKillsString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.CR_UNTRANSLATED, alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(TotalKillsString));
 			TotalSize.Y += 10;
@@ -244,7 +262,7 @@ extend class WT_MainHandler
 		GetRank(Type_Genocide, TotalKillsEver, GenocideRank, GenocideRankString);
 		if (visFlags & VF_GenocideRank)
 		{
-			sbar.DrawString(MainHudFont, GenocideRankString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_GenocideRank)), alpha);
+			sbar.DrawString(MainHudFont, GenocideRankString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_GenocideRank)), alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(GenocideRankString));
 			TotalSize.Y += 10;
@@ -264,7 +282,7 @@ extend class WT_MainHandler
 			{
 				sbar.DrawImage("PRSTIGE"..Prestige, (pos.x + 6, pos.y + TotalSize.Y + 2), DI_TL, alpha, (13, 13));
 			}
-			sbar.DrawString(MainHudFont, PlayerRankString, (Prestige > 0 ? pos.x + 12 : pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_PlayerRank)), alpha);
+			sbar.DrawString(MainHudFont, PlayerRankString, (Prestige > 0 ? pos.x + 12 : pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_PlayerRank)), alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(PlayerRankString)) + (Prestige > 0 ? 8 : 0);
 			TotalSize.Y += 10;
@@ -274,14 +292,14 @@ extend class WT_MainHandler
 		if (visFlags & VF_PlayerExperience)
 		{
 			string ExperienceString = "\c["..GetLiteColor(LElement_Labels).."]XP: \c["..GetLiteColor(LElement_PlayerRank).."]"..sbar.FormatNumber(Experience, 1, 8).."\c-";
-			sbar.DrawString(MainHudFont, ExperienceString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.CR_UNTRANSLATED, alpha);
+			sbar.DrawString(MainHudFont, ExperienceString, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.CR_UNTRANSLATED, alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(ExperienceString));
 			TotalSize.Y += 10;
 
 			// Player experience for next level.
 			string NextPlayerRankExp = "\c["..GetLiteColor(LElement_Labels).."]NX: \c["..GetLiteColor(LElement_PlayerRank).."]"..(PlayerRank + 1 < XPReq.Size() ? sbar.FormatNumber(XPReq[PlayerRank + 1], 1, 8) : "-").."\c-";
-			sbar.DrawString(MainHudFont, NextPlayerRankExp, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT_LEFT, Font.CR_UNTRANSLATED, alpha);
+			sbar.DrawString(MainHudFont, NextPlayerRankExp, (pos.x, pos.y + TotalSize.Y), DI_TL_TEXT, Font.CR_UNTRANSLATED, alpha);
 
 			TotalSize.X = max(TotalSize.X, MainFont.StringWidth(NextPlayerRankExp));
 			TotalSize.Y += 10;
@@ -320,9 +338,30 @@ extend class WT_MainHandler
 
 	private ui void DrawLiteHudWeaponStats(BaseStatusBar sbar, WT_WeaponData wpn, vector2 pos, int visFlags, double alpha)
 	{
-		int DI_TL = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_LEFT_TOP;
-		int DI_TC = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_TOP;
+		int enumCorner = enumCorner_CVar.getInt();
+		
+		vector2 TotalSize = (0, 0);
+		
+		int DI_TL_LEFT = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_LEFT_TOP;
+		int DI_TL_RIGHT = BaseStatusBar.DI_SCREEN_RIGHT_TOP | BaseStatusBar.DI_ITEM_LEFT_TOP;
+		int DI_TC_LEFT = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_ITEM_TOP;
+		int DI_TC_RIGHT = BaseStatusBar.DI_SCREEN_RIGHT_TOP | BaseStatusBar.DI_ITEM_TOP;
 		int DI_TL_TEXT_LEFT = BaseStatusBar.DI_SCREEN_LEFT_TOP | BaseStatusBar.DI_TEXT_ALIGN_LEFT;
+		int DI_TL_TEXT_RIGHT = BaseStatusBar.DI_SCREEN_RIGHT_TOP | BaseStatusBar.DI_TEXT_ALIGN_RIGHT;
+		
+		int DI_TL = DI_TL_LEFT;
+		int DI_TC = DI_TC_LEFT;
+		int DI_TL_TEXT = DI_TL_TEXT_LEFT;
+		switch (enumCorner)
+		{
+///			case Type_TopLeft:
+///				break;
+			case Type_TopRight:
+				DI_TL = DI_TL_RIGHT;
+				DI_TC = DI_TC_RIGHT;
+				DI_TL_TEXT = DI_TL_TEXT_RIGHT;
+				break;
+		}
 
 		// Weapon name.
 		if (visFlags & VF_WeaponName)
@@ -336,7 +375,7 @@ extend class WT_MainHandler
 					sbar.DrawImage("WTFOLDER", pos + (1, 0), DI_TL, alpha, (8, 8));
 				}
 				pos.y += 10 * i;
-				sbar.DrawString(MainHudFont, MultilineName.StringAt(i), pos + (i == 0 && isFolder ? 10 : 0, 0), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_WeaponName)), alpha);
+				sbar.DrawString(MainHudFont, MultilineName.StringAt(i), pos + (i == 0 && isFolder ? 10 : 0, 0), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_WeaponName)), alpha);
 			}
 			pos.y += 10;
 		}
@@ -345,7 +384,7 @@ extend class WT_MainHandler
 		GetRank(Type_Weapons, SelWeaponKills, WeaponRank, WeaponRankString);
 		if (visFlags & VF_WeaponRank)
 		{
-			sbar.DrawString(MainHudFont, WeaponRankString, pos, DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_WeaponRank)), alpha);
+			sbar.DrawString(MainHudFont, WeaponRankString, pos, DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_WeaponRank)), alpha);
 			pos.y += 10;
 		}
 
@@ -357,14 +396,18 @@ extend class WT_MainHandler
 		if (visFlags & VF_WeaponKills)
 		{
 			// Weapon kills.
-			sbar.DrawString(MainHudFont, "K:", (pos.x, pos.y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_Labels)), alpha);
-			sbar.DrawString(MainHudFont, sbar.FormatNumber(SelWeaponKills, 1, 8), (pos.x + 14, pos.y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_WeaponKills)), alpha);
+			string strTotalWeaponKills = "\c["..GetLiteColor(LElement_Labels).."]K: \c["..GetLiteColor(LElement_WeaponKills).."]"..sbar.FormatNumber(SelWeaponKills, 1, 8).."\c-";
+			sbar.DrawString(MainHudFont, strTotalWeaponKills, (pos.x, pos.y), DI_TL_TEXT, Font.CR_UNTRANSLATED, alpha);
+////			sbar.DrawString(MainHudFont, "K:", (pos.x, pos.y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_Labels)), alpha);
+////			sbar.DrawString(MainHudFont, sbar.FormatNumber(SelWeaponKills, 1, 8), (pos.x + 14, pos.y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_WeaponKills)), alpha);
 			pos.y += 10;
 
 			// Weapon kills for next level.
-			string NextWeaponRankKills = WeaponRank + 1 < WeapKillReq.Size() ? sbar.FormatNumber(WeapKillReq[WeaponRank + 1], 1, 8) : "-";
-			sbar.DrawString(MainHudFont, "NX:", (pos.x, pos.y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_Labels)), alpha);
-			sbar.DrawString(MainHudFont, NextWeaponRankKills, (pos.x + 24, pos.y), DI_TL_TEXT_LEFT, Font.FindFontColor(GetLiteColor(LElement_WeaponRank)), alpha);
+			string strNextWeaponRank = "\c["..GetLiteColor(LElement_Labels).."]NX: \c["..GetLiteColor(LElement_WeaponRank).."]"..((WeaponRank + 1 < WeapKillReq.Size())? sbar.FormatNumber(WeapKillReq[WeaponRank + 1], 1, 8) : "-").."\c-";
+			sbar.DrawString(MainHudFont, strNextWeaponRank, (pos.x, pos.y), DI_TL_TEXT, Font.CR_UNTRANSLATED, alpha);
+////			string NextWeaponRankKills = WeaponRank + 1 < WeapKillReq.Size() ? sbar.FormatNumber(WeapKillReq[WeaponRank + 1], 1, 8) : "-";
+////			sbar.DrawString(MainHudFont, "NX:", (pos.x, pos.y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_Labels)), alpha);
+////			sbar.DrawString(MainHudFont, NextWeaponRankKills, (pos.x + 24, pos.y), DI_TL_TEXT, Font.FindFontColor(GetLiteColor(LElement_WeaponRank)), alpha);
 			pos.y += 14;
 		}
 
@@ -711,6 +754,7 @@ extend class WT_MainHandler
 	private ui string GetScorecardGraphic(WT_ScorecardPage page) const
 	{
 		int Theme = ScorecardTheme.GetInt() + 1;
+		
 		switch (page)
 		{
 			case Page_Main: return DarkerDisplays.GetBool() ? "WTSTP"..Theme.."B" : "WTSTP"..Theme.."N";
@@ -744,6 +788,8 @@ extend class WT_MainHandler
 	private ui string GetScorecardColor(WT_ScorecardColor element) const
 	{
 		int Theme = ScorecardTheme.GetInt();
+
+			/// NFO: sollten die anZahl der Themes geändert werden, müsste der Modulus im WT_ToggleTheme-Event-abSchnitt von WT_MainHandler.zsc angepasst werden
 		switch (element)
 		{
 			// [Ace] The default values are the colors for the classic WarTrophies scorecard.
@@ -958,6 +1004,13 @@ extend class WT_MainHandler
 					{
 						EventHandler.SendNetworkEvent("WT_ClearFilter");
 						EventHandler.SendNetworkEvent("WT_ReInitialize");
+						break;
+					}
+
+					case 84:
+					case 116:
+					{
+						EventHandler.SendNetworkEvent("WT_ToggleTheme");
 						break;
 					}
 

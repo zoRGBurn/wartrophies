@@ -23,6 +23,7 @@ nosave float wt_scorecard_scale = 1.0;
 
 // Lite HUD stuff.
 nosave int wt_showlite = 3;
+nosave string wt_lite_corner = 0;
 nosave int wt_lite_orientation = 0;
 nosave float wt_lite_scale = 1.0;
 nosave float wt_lite_offset_x = 0;

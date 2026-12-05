@@ -1,14 +1,5 @@
-Fork of https://gitlab.com/accensi/wartrophies from Accensus + Tapwave.
+Fork of War Trophies (https://gitlab.com/accensi/wartrophies) v1.11.0 by Accensus + Tapwave.
 
-### Discontinued?! But why?!
----
-Because I hate it.
-
-The longer explanation is that it uses obsolete code that I have no desire to maintain or upgrade, coupled with how it stores data in the ini, causing bloat that also makes accidental progress loss a real risk. The engine developers refuse to implement anything better time and again. I've had low-temperature disdain for this mod ever since its inception, and every time I'd see it in my projects list that temperature would rise with a degree. The water is boiling now. This is compounded by the fact I had various features *arguably* pushed on me over the years. Features that, at the time, I reluctantly implemented against my better judgement, which further drove the maintainability aspect of this mod into the ground, though the performance fixes are ultimately the biggest hurdle. The lack of engine features or the mod being cutting edge back when it was released didn't help, either.
-
-With my modding and gameplay focus having shifted almost entirely to Deathstrider, there was a compatibility gap that I had to fill while making sure everything else still worked. Problem is, I don't play anything else to confirm or deny that. That makes me the least qualified person to keep this mod alive.
-
-As such, the repository will be archived, and forking it is greatly encouraged if anyone happens to possess the fortitude and desire to continue it in any capacity, because I do not have either of those anymore. I don't even care enough to leave it unarchived for merge requests to come in. I want **nothing** to do with this mod anymore. It can die in a fire. Never before in my life have I felt such disdain for something I have created. Don't let this happen to you, bros.
 
 ### Installation
 ---
@@ -36,9 +27,9 @@ Certain mods don't play too well with War Trophies. They will work, but not alwa
 
 ### Do this if you want (proper) addon support
 ---
-- Add a Tag property to your weapons/monsters.  
+- Add a Tag property to your weapons/monsters.
 *The mod will work without it, but raw class names will be displayed instead and it won't look good unless your class names are sensible.*
-- Add an Icon property to your weapons or define a Spawn state sprite.  
+- Add an Icon property to your weapons or define a Spawn state sprite.
 *Again, will work without it, but sometimes Ready state sprites may be used and it'd look bad.*
 - Prefix your weapon classes! There have been reports of weapons from one mod affecting a weapon from another because they both shared the same class name.
 

@@ -1,0 +1,6 @@
+
+v1.11.1 (20260516)
+- added the possibility to bind a key to toggle through the lite HUD modes in game, including turning it off — choice is saved in config file
+- the corner the lite HUD is attached to can be changed now
+- while the scoreboard is open "T" toggles through the themes — choice is saved in config file
+

@@ -12,6 +12,14 @@ enum WT_ScorecardPage
 	Page_Monsters
 }
 
+enum WT_Corner
+{
+	Type_TopLeft,
+	Type_TopRight,
+	Type_BottomLeft,
+	Type_BottomRight
+}
+
 class WT_InflictorInfo
 {
 	Actor Inflictor;
@@ -134,6 +142,8 @@ extend class WT_MainHandler
 	private CVar LiteHudAlpha;
 	private CVar LiteHudVisibilityFlags;
 	private CVar LiteHudMiscFlags;
+	private CVar enumCorner_CVar;
+	private WT_Corner enumCorner;
 
 	private CVar ScreenBlocks;
 	
@@ -294,6 +304,7 @@ extend class WT_MainHandler
 		LiteHudColors[LElement_WeaponKills] = CVar.FindCVar('wt_lite_color_weaponkills');
 		LiteHudVisibilityFlags = CVar.FindCVar('wt_lite_adv_visibility');
 		LiteHudMiscFlags = CVar.FindCVar('wt_lite_misc');
+		enumCorner_CVar = CVar.FindCVar('wt_lite_corner');
 
 		DrawOverHud = CVar.FindCVar('wt_ui_drawoverhud');
 		UiFont = CVar.FindCVar('wt_ui_font');
@@ -318,6 +329,14 @@ extend class WT_MainHandler
 		InitAllWeapons();
 		InitWeaponFolders();
 		InitLiteHud();
+
+		int enumCorner = Type_TopLeft;
+		string strCorner = enumCorner_CVar.getString().MakeLower();
+		if (strCorner == "0" || strCorner == "topleft" || strCorner == "tl" || strCorner == "top" || strCorner == "left") enumCorner = Type_TopLeft;
+		if (strCorner == "1" || strCorner == "topright" || strCorner == "tr" || strCorner == "right") enumCorner = Type_TopRight;
+		if (strCorner == "2" || strCorner == "bottomleft" || strCorner == "bl" || strCorner == "bottom") enumCorner = Type_BottomLeft;
+		if (strCorner == "3" || strCorner == "bottomright" || strCorner == "br") enumCorner = Type_BottomRight;
+		enumCorner_CVar.setInt( enumCorner );
 	}
 
 	private void ResetProgress()
